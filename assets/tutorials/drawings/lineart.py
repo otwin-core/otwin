@@ -5,6 +5,8 @@ silhouettes and outlines thick, sharp feature edges medium, tangent (smooth)
 edges thin. Hidden lines are removed.
 """
 
+import logging
+
 import cadquery as cq
 import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Curve
@@ -15,6 +17,8 @@ from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape
 from OCP.TopAbs import TopAbs_EDGE
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
+
+logger = logging.getLogger(__name__)
 
 
 def _unit(v):
@@ -44,7 +48,7 @@ def _polylines(compound, defl):
                 pts = [d.Value(i) for i in range(1, d.NbPoints() + 1)]
                 out.append(np.array([[p.X(), p.Y()] for p in pts]))
         except Exception:
-            pass
+            logger.exception("Skipping edge during polyline generation")
         exp.Next()
     return out
 
