@@ -1,6 +1,6 @@
 # Tutorial 4. A wind turbine drivetrain: torsion, gearbox and generator
 
-![A wind turbine drivetrain](images/t04_hero.png)
+![A wind turbine drivetrain](images/t04_drawing.png)
 
 **Scope:** mechanical engineering, energy. **Components:** `Inertia`,
 `TorsionSpring`, `RotationalDamper`, `TorqueSource`, `SpeedSource`, `Housing`,
@@ -17,12 +17,10 @@ changes the aerodynamic torque in a few seconds. The drivetrain engineer asks:
 - **The torsional mode.** What is the natural frequency of the rotor against the
   shaft stiffness, and how well is it damped by the generator's slip?
 
-![Rotational schematic](images/t04_pd.png)
-
-Angular velocity is the across variable, torque the through variable. The
-gearbox is a `Transformer` between two rotational sides. The generator is an
-inertia held to the grid speed through a damper: the damper is the slip torque
-of an induction machine, proportional to the speed difference.
+The parts list on the drawing names the Otwin component behind each item. Angular velocity is the across variable, torque the through
+variable. The gearbox is a `Transformer` between two rotational sides. The
+generator is an inertia held to the grid speed through a damper: the damper is
+the slip torque of an induction machine, proportional to the speed difference.
 
 ## Step 1. Build the drivetrain
 

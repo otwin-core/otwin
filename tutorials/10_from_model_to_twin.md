@@ -1,6 +1,6 @@
 # Tutorial 10. From a model to a digital twin: fit, forecast, audit, decide
 
-![From a model to a digital twin](images/t10_hero.png)
+![From a model to a digital twin](images/t10_drawing.png)
 
 **Scope:** the twin workflow, on the elevated tank of Tutorial 5. **Components:**
 `Tank`, `FlowSource`, `Atmosphere`, and your own: a `Component` subclass (a
@@ -14,12 +14,13 @@ coefficient is not on any data sheet, and it changes as the valve wears. The
 utility wants a forecast of the level six hours ahead, with a range it can trust,
 and a system that refuses to answer when it has no basis to.
 
-![Data flow](images/t10_pd.png)
-
-The steps: build the model (with a component the library does not have), fit
-the unknown coefficient to measurements, calibrate a forecast range on
-out-of-sample errors, audit the range by horizon on days the model never saw,
-and let the validity envelope decide what may be answered.
+The P&ID at the top shows what the twin works from: the inflow `FT-101`, the
+level `LT-102` and the service valve `HV-102`, whose coefficient is unknown.
+The twin is the computing function `UY-102`. The steps: build the model (with
+a component the library does not have), fit the unknown coefficient to
+measurements, calibrate a forecast range on out-of-sample errors, audit the
+range by horizon on days the model never saw, and let the validity envelope
+decide what may be answered.
 
 ## Step 1. Write a component
 

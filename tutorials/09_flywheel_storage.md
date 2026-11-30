@@ -1,6 +1,6 @@
 # Tutorial 9. A flywheel energy store from the fundamental elements
 
-![A flywheel energy store](images/t09_hero.png)
+![A flywheel energy store](images/t09_drawing.png)
 
 **Scope:** energy storage. **Components:** `Storage`, `Dissipator`, `Source`,
 `Reference`, `Transformer`, `Gyrator` from `otwin.components.fundamental`.
@@ -17,11 +17,11 @@ current. The operator wants to know:
 - **Round trip.** Charge at full power, hold for ten minutes, discharge at full
   power: how much comes back?
 
-![Energy flow schematic](images/t09_pd.png)
-
-This tutorial uses no named component. Every domain-specific class in the library
-(`Capacitor`, `Mass`, `Tank`, `ThermalMass`, ...) is one of six roles written once
-in `otwin.components.fundamental`, with the domain as an argument. When the
+The drawing is a section through the housing, and its parts list names the
+role behind each item. This tutorial uses no named component. Every
+domain-specific class in the library (`Capacitor`, `Mass`, `Tank`,
+`ThermalMass`, ...) is one of six roles written once in
+`otwin.components.fundamental`, with the domain as an argument. When the
 library has no name for a device, you build it from these.
 
 ## Step 1. The six roles

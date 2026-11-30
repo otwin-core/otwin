@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Tutorial 8. A motor-driven pump: three domains in one model
 #
-# ![A motor-driven pump set](images/t08_hero.png)
+# ![A motor-driven pump set](images/t08_drawing.png)
 #
 # **Scope:** electromechanical and hydraulic engineering. **Components:** `DCMotor`,
 # `Gyrator`, `VoltageSource`, `Pipe`, `Tank`, `Atmosphere`, `Housing`, `Ground`.
@@ -19,13 +19,12 @@
 # - **Operating point.** As the tank fills and the head rises, how do speed, flow
 #   and current settle, and what is the efficiency from the terminals to the water?
 #
-# ![Multi-domain schematic](images/t08_pd.png)
-#
-# In Otwin every domain has an across variable (voltage, angular velocity,
-# pressure) and a through variable (current, torque, flow). A coupling that relates
-# across to across and through to through is a `Transformer`: the DC machine, whose
-# back-emf is k·ω and torque k·i. A coupling that relates across to through is a
-# `Gyrator`: the gear pump, whose flow is D·ω and torque D·Δp.
+# The parts list on the drawing names the Otwin component behind each item. In Otwin every domain has an across variable (voltage, angular
+# velocity, pressure) and a through variable (current, torque, flow). A coupling
+# that relates across to across and through to through is a `Transformer`: the
+# DC machine, whose back-emf is k·ω and torque k·i. A coupling that relates
+# across to through is a `Gyrator`: the gear pump, whose flow is D·ω and torque
+# D·Δp.
 #
 # ## Step 1. Build the pump set
 

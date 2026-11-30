@@ -16,12 +16,15 @@ version in anything you depend on.
   on a real piece of equipment each: a battery container, a DC feeder, a
   vehicle suspension, a wind turbine drivetrain, a water supply, a chlorine
   contact tank, a heated building, a motor-driven pump, a flywheel store, and
-  the twin workflow on a water tower. Each page has a rendered illustration,
-  a process diagram in the notation of its domain, the question, and every
-  step with its code, printed output and seaborn plots. The same tutorials
-  are the notebooks in `examples/`, written by `tutorials/build.py` from one
-  source and run by the test suite. The artwork is drawn by
-  `assets/tutorials/make_art.py`. New extra `otwin[tutorials]`.
+  the twin workflow on a water tower. Each page opens with one drawing in the
+  language of its discipline (a shaded CAD model for mechanical equipment, an
+  isometric hidden-line view for electrical and building installations, a
+  P&ID for water and process plant) whose parts list names the component
+  behind each item, then the question, and every step with its code, printed
+  output and seaborn plots. The same tutorials are the notebooks in
+  `examples/`, written by `tutorials/build.py` from one source and run by the
+  test suite. The drawings are built from CAD models and code in
+  `assets/tutorials/drawings/`. New extra `otwin[tutorials]`.
 - A new README: what Otwin is, how it works, how to install it, what to keep
   in mind, and the tutorials.
 - `otwin.components.chemical`: chemistry in the component library, isothermal

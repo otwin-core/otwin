@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Tutorial 6. Wastewater disinfection: a chlorine contact tank
 #
-# ![A chlorine contact tank](images/t06_hero.png)
+# ![A chlorine contact tank](images/t06_drawing.png)
 #
 # **Scope:** chemical engineering, environmental engineering. **Components:**
 # `Species`, `Reaction`, `Dose`, `Outflow`, `Accumulator`, `MixedReactor`,
@@ -21,11 +21,10 @@
 # - **Mixing matters.** The tank is built as a serpentine so that it behaves like a
 #   plug-flow reactor. How much worse would one stirred basin of the same volume do?
 #
-# ![P&ID](images/t06_pd.png)
-#
-# The P&ID shows the dosing tank `TK-201`, the dosing pump `P-201` under flow
-# control, the four contact cells and the residual analyser `AT-202` at the
-# outfall.
+# The P&ID at the top shows the dosing tank `TK-201`, the metering pump `P-201`
+# paced by the effluent flow and trimmed by the residual analyser `AT-202` at
+# the outfall, and the four cells of the contact tank `CT-201`. The equipment
+# list names the Otwin component behind each tag.
 #
 # ## Step 1. The kinetics, in a beaker
 #

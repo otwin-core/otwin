@@ -1,6 +1,6 @@
 # Tutorial 2. A DC distribution feeder: cable, DC link, converter and loads
 
-![A DC distribution feeder](images/t02_hero.png)
+![A DC distribution feeder](images/t02_drawing.png)
 
 **Scope:** energy distribution, electrical engineering. **Components:**
 `VoltageSource`, `Resistor`, `Inductor`, `Capacitor`, `Transformer`,
@@ -17,11 +17,9 @@ for the loads. The distribution engineer wants to know:
 - **Oscillation.** The cable inductance and the DC link capacitance form a
   resonant circuit. Is it damped enough, or does a load step ring?
 
-![Single-line diagram](images/t02_pd.png)
-
-IEC 60617 symbols: the source, the cable as a resistor and an inductor, the DC
-link capacitor, the ideal converter as a transformer, the load as a current
-source with a leakage resistance in parallel. Two voltage transmitters mark the
+The parts list on the drawing names the Otwin component behind each item. The source, the cable as a resistor and an inductor, the DC link
+capacitor, the ideal converter as a transformer, the load as a current source
+with a leakage resistance in parallel. The two voltage transmitters mark the
 quantities we will watch.
 
 ## Step 1. Build the feeder

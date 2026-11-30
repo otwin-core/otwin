@@ -1,6 +1,6 @@
 # Tutorial 1. A battery energy storage container: the electrical and thermal day
 
-![A battery energy storage container](images/t01_hero.png)
+![A battery energy storage container](images/t01_drawing.png)
 
 **Scope:** energy storage. **Components:** `Battery`, `CurrentSource`, `Ground`,
 `Convection`, `ThermalMass`, `HeatSource`, `ThermalResistance`, `Ambient`.
@@ -18,13 +18,11 @@ peak. Two questions decide whether the asset earns its contract:
   on a 30 °C day without the cell temperature climbing past 35 °C, where ageing
   accelerates.
 
-![Process diagram](images/t01_pd.png)
-
-The diagram has two circuits. On the left the electrical loop: the battery
-(`BT-01`), its ohmic resistance and the PCS as a current source. On the right the
-thermal network: the cell mass, convection to the container air, the HVAC
-extracting heat, and the losses through the walls to ambient. The I²R losses are
-the link between the two.
+The drawing is a cutaway of the container. The parts list on the drawing names the Otwin component behind each item. The model has two
+circuits. The electrical loop: the battery, its ohmic resistance and the PCS as
+a current source. The thermal network: the cell mass, convection to the
+container air, the HVAC extracting heat, and the losses through the walls to
+ambient. The I²R losses are the link between the two.
 
 ## Step 1. Build the battery
 
