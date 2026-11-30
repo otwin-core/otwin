@@ -177,7 +177,7 @@ def radiator(x0, y_wall, n, outward=-1, along="x"):
 
 
 rads, pipes, valves = [], [], []
-YF, YR = W - 50, W - 100  # flow and return pipe lines along the back wall
+YR = W - 100  # return pipe line along the back wall
 for a, b, *_ in back_open:
     n = 18
     x0 = (a + b) / 2 - n * 30
