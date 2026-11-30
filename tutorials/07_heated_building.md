@@ -1,6 +1,6 @@
 # Tutorial 7. A heated building: electric boiler, envelope and weather
 
-![A heated building](images/t07_hero.png)
+![A heated building](images/t07_drawing.png)
 
 **Scope:** thermal engineering, building services. **Components:** `ThermalMass`,
 `ThermalResistance`, `Convection`, `HeatSource`, `Losses`, `Ambient`, with
@@ -17,12 +17,10 @@ sun and the occupants add some. On a cold day the facilities manager asks:
 - **Where does the heat go?** How is the boiler's power split between the walls
   and the ventilation, and what does the night setback save?
 
-![Thermal network](images/t07_pd.png)
-
-Temperature is the across variable, heat flow the through variable. The heater
-is an electrical resistor whose losses, I²R, enter the water as heat through a
-`Losses` element; that is how Otwin moves energy from one domain to another when
-the physics is one-way.
+The parts list on the drawing names the Otwin component behind each item. Temperature is the across variable, heat flow the through
+variable. The heater is an electrical resistor whose losses, I²R, enter the
+water as heat through a `Losses` element; that is how Otwin moves energy from
+one domain to another when the physics is one-way.
 
 ## Step 1. Build the thermal network
 

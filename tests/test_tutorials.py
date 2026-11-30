@@ -66,5 +66,4 @@ def test_there_are_ten_tutorials_with_their_images() -> None:
     assert len(NOTEBOOKS) == 10
     for p in NOTEBOOKS:
         n = p.stem[:2]
-        assert (ROOT / "tutorials" / "images" / f"t{n}_hero.png").is_file()
-        assert (ROOT / "tutorials" / "images" / f"t{n}_pd.png").is_file()
+        assert (ROOT / "tutorials" / "images" / f"t{n}_drawing.png").is_file()

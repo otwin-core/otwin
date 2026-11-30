@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Tutorial 3. A vehicle suspension: ride over a bump, and a sky-hook damper
 #
-# ![A vehicle suspension](images/t03_hero.png)
+# ![A vehicle suspension](images/t03_drawing.png)
 #
 # **Scope:** mechanical engineering. **Components:** `Mass`, `Spring`, `Damper`,
 # `ForceSource`, `VelocitySource`, `Fixed`.
@@ -18,11 +18,10 @@
 # - **Sky-hook.** An idealised active suspension damps the body against the
 #   inertial frame rather than against the wheel. How much does it help?
 #
-# ![Mechanical schematic](images/t03_pd.png)
-#
-# Velocity is the across variable, force the through variable. The road is a
-# velocity source at the tyre contact; a force source on the body represents a
-# payload or braking load; the frame for the sky-hook damper is a `Fixed` port.
+# The parts list on the drawing names the Otwin component behind each item. Velocity is the across variable, force the through variable. The
+# road is a velocity source at the tyre contact; a force source on the body
+# represents a payload or braking load; the frame for the sky-hook damper is a
+# `Fixed` port.
 #
 # ## Step 1. The passive suspension
 

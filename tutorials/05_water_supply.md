@@ -1,6 +1,6 @@
 # Tutorial 5. A municipal water supply: pump station, rising main and elevated tank
 
-![A municipal water supply](images/t05_hero.png)
+![A municipal water supply](images/t05_drawing.png)
 
 **Scope:** hydraulics, civil engineering. **Components:** `Tank`, `Pump`,
 `Filter`, `Pipe`, `FluidInertance`, `Orifice`, `FlowSource`, `PressureSource`,
@@ -20,11 +20,11 @@ and the demand. The reservoir is fed from a river intake. The utility asks:
 - **A leak.** A 2 cm² hole at the base of the elevated tank: how much water does it
   waste in a day, and would the level trace show it?
 
-![P&ID](images/t05_pd.png)
-
-ISA-5.1 symbols: tanks `TK-101` and `TK-102`, pump `P-101`, filter `F-101` (in
-the model it sits at the top of the main, before the tower),
-valve `HV-101`, the orifice plate `FE-102` and the transmitters we will read.
+The drawing at the top is the P&ID, in ISO 10628 and ISA-5.1 symbols: tanks
+`TK-101` and `TK-102`, pump `P-101`, filter `F-101` (in the model it sits at
+the top of the main, before the tower), the service outlet `HV-103`, the
+orifice plate `FE-102` and the transmitters we will read. The equipment list
+names the Otwin component behind each tag.
 
 ## Step 1. Build the network
 

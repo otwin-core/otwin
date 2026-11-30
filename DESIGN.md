@@ -138,15 +138,22 @@ layer on top. Banned: flat infographic illustration, isometric toy drawings,
 generic stock, gradients, emojis. Without a real photograph, a chart alone is
 a better image than any illustration.
 
-When a page needs the equipment itself, as the tutorials do, it is a
-technical drawing, the kind an engineer would get from a CAD drawing sheet:
-an elevation, a section or a plan on a white sheet with a title block.
-Centerlines are dash-dot, material cut by the section is hatched at 45°,
-dimensions are real and the parameters the model uses are written as
-callouts with their values. Lines are `ink`, fills `surface-raised`; one ISA
-instrument bubble in `brand` marks what is measured, and it is the only
-colour on the sheet. All of them are drawn from code, in
-`assets/tutorials/make_art.py`.
+When a page needs the equipment itself, as the tutorials do, it is drawn the
+way an engineer of that discipline draws it, on a white sheet with item
+balloons, a parts list that names the Otwin component behind each item, and a
+title block:
+
+- Mechanical equipment: a parametric CAD model shaded with its edges, as a
+  SolidWorks viewport shows it, or a section view when the inside matters.
+- Electrical and building installations: the CAD model as an isometric
+  hidden-line view (ISO 5456-3), with ISO 128 pen widths and cut walls hatched
+  per ISO 128-50.
+- Water and process plant: a P&ID, with ISO 10628-2 equipment and ISA-5.1
+  instruments.
+
+Lines are `ink`. A shaded model takes the colour of the real finish (painted
+steel, cast iron, a yellow guard), never the brand violet. All of them are
+built from code, in `assets/tutorials/drawings/`.
 
 ## Documentation site
 
