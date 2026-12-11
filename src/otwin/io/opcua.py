@@ -1818,6 +1818,14 @@ class OpcUaSource:
 
     async def _subscribe(self) -> None:
         """Create the subscription and one monitored item per channel."""
+        self._by_node = {
+            n.nodeid.to_string(): c
+            for n, c in zip(self._nodes, self.channels, strict=True)
+        }
+        with self._lock:
+            self._latest.clear()
+            self._pending.clear()
+            self._flush_scheduled = False
         handler = _Notifications(self)
         sub = await self._client.create_subscription(
             self.publishing_interval * 1000.0, handler
@@ -1833,10 +1841,6 @@ class OpcUaSource:
         if bad:
             raise OpcUaConfigurationError(f"the server would not monitor {bad}")
         self._subscription = sub
-        self._by_node = {
-            n.nodeid.to_string(): c
-            for n, c in zip(self._nodes, self.channels, strict=True)
-        }
 
     def _notify(self, node_id: str, dv: Any) -> None:
         """A data change, in the loop thread: update the latest values and queue a Sample."""
