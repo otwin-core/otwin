@@ -13,37 +13,31 @@
 
 </div>
 
-# Physical models and forecast validation for engineering systems
+**How much of a system’s behavior can we explain with the laws of physics,
+what must we learn from data, and how confidently can we tell the two apart?**
 
-Otwin is a Python library for building and testing digital twins. Connect
-components, simulate the equipment, fit parameters to measurements and check
-how well predictions hold up on new data. The same forecast audit can run on
-predictions from an external model.
+Otwin is a Python library for building and testing digital twins. Start with
+the equations that govern the equipment, use measurements to estimate what
+you don’t know, then test the predictions on operating data the model has
+never seen.
 
 [Documentation](https://otwin.readthedocs.io/) · [Tutorials and notebooks](https://github.com/otwin-core/otwin/tree/main/tutorials) · [Component reference](https://github.com/otwin-core/otwin/blob/main/docs/reference/components.md) · [Julia](https://github.com/otwin-core/otwin/tree/main/julia/Otwin.jl)
 
-## Can you trust a six-hour forecast?
+## Quickstart
 
-A pump fills a water tower. The operator knows the schedule, but what happens
-if the actual inflow exceeds the plan by just 1%?
+Install Otwin with Python 3.10 or later.
 
-![Simulated water tower. Coverage across forecast horizons drops from 92% to 29% when inflow exceeds the plan by 1%.](https://raw.githubusercontent.com/otwin-core/otwin/main/tutorials/images/inflow.svg)
+```bash
+python -m pip install otwin
+```
 
-In this **synthetic experiment**, the six-hour mean absolute level error
-rises from **1.02 cm to 8.06 cm**. Giving the model the actual future
-inflow restores coverage in simulation. In service, future flow is uncertain.
-[Reproduce the experiment](https://github.com/otwin-core/otwin/blob/main/tutorials/10_from_model_to_twin.md)
-to see how a measured coverage floor can block an interval after a failed audit.
+A pump transfers water from an open reservoir to a tank whose base is
+30 m higher. The water in the upper tank starts at a depth of 2 m.
+How high will it be after one hour?
 
-## Run a pump model
+![Process flow diagram from reservoir TK-101 through pump P-101 and rising main W-101 to elevated tank TK-102.](https://raw.githubusercontent.com/otwin-core/otwin/94b8a7cab13a2125dd57bda66d520ecd53e570bf/assets/engineering/pump.png)
 
-Python 3.10+. Install `python -m pip install otwin` for NumPy and SciPy,
-or `python -m pip install "otwin[engine]"` for the optional Rust backend.
-This example also works with the published 2.0.1 package. For the forecast
-audit and all ten notebooks, use the [source installation](https://github.com/otwin-core/otwin/tree/main/tutorials#installation).
-
-Two open tanks exchange water through a pump and a pipe. The tower base is
-30 m above the reservoir base. How far does the water rise in one hour?
+[Download the editable drawing (DXF)](https://raw.githubusercontent.com/otwin-core/otwin/94b8a7cab13a2125dd57bda66d520ecd53e570bf/assets/engineering/pump.dxf)
 
 ```python
 import otwin
@@ -59,19 +53,54 @@ run = model.simulate(t_span=(0, 3600), dt=10.0)
 print(f"Tower level: {run['tower.level'][-1]:.3f} m")
 ```
 
-Expected output: `Tower level: 2.827 m`. The tanks have no other inlets or
-outlets, so their combined volume should stay constant.
+Expected output: `Tower level: 2.827 m`.
 
-## From equations to decisions
+The level rises by **82.7 cm**. With no other inlets or outlets, every cubic
+metre gained by the upper tank must come from the reservoir. This gives
+us a check on the simulation before we compare it with measurements.
 
-- **Model.** Connect hydraulic, mechanical, electrical, thermal and chemical
-  components. Inspect the compiled equations, units and representation.
-  The energy check has a first-law interpretation for power-conjugate ports.
-- **Identify.** Fit unknown parameters and inspect which ones the observations
-  can distinguish. Add a learned residual when the data justify it.
-- **Validate.** Reserve separate time periods for fitting, calibration and
-  audit. Check coverage by forecast horizon before relying on an interval.
-- **Decide.** Configure an `Envelope` to reject requests outside the tested
-  range. Refresh its evidence when operating conditions change.
+## From physical systems to engineering applications
+
+![Equipment and instrumentation feed a physical model and parameter estimation. Validation on unseen data supports diagnosis, forecasting and optimization.](https://raw.githubusercontent.com/otwin-core/otwin/94b8a7cab13a2125dd57bda66d520ecd53e570bf/assets/engineering/architecture.png)
+
+The equations tell us how a difference between inflow and outflow changes
+the water level. A level sensor alone cannot tell us whether an unexpected
+rise came from more water entering or less water leaving. A flow meter on
+the inlet gives us an independent measurement that helps separate the two.
+
+## Worked example — estimating valve flow and testing a forecast
+
+[Tutorial 10](https://github.com/otwin-core/otwin/blob/main/tutorials/10_from_model_to_twin.md)
+models a different elevated tank, with a 150 m² cross-section and a service
+valve supplying a town. The experiment uses synthetic measurements, so we
+can check the estimate against the value used to generate them.
+
+**Physics.** The water balance relates the rate of change of level to the
+net flow. The valve model relates outflow to opening and pressure drop.
+
+**Data.** The valve’s flow coefficient is unknown. With measured inflow,
+level and a known valve opening, Otwin estimates the coefficient from the
+first three days. The estimate agrees with the simulated value to four
+significant figures.
+
+**Confidence.** Does that agreement make the level forecast reliable?
+We calibrate prediction intervals on the next seven days and test them on
+the final four. Then we let the pump deliver more water than scheduled
+without telling the forecasting model.
+
+![D3 chart of simulated coverage across 36 horizons. Coverage falls from 92% to 28.6% when inflow exceeds the schedule by 1%.](https://raw.githubusercontent.com/otwin-core/otwin/94b8a7cab13a2125dd57bda66d520ecd53e570bf/assets/engineering/inflow.png)
+
+At **1% excess inflow**, the six-hour mean absolute error rises from
+**1.02 cm to 8.06 cm**. Across all horizons, only **28.6%** of observations
+fall inside the intervals. With a 90% minimum, Otwin rejects the intervals
+once the audit is updated.
+
+Giving the model the actual future inflow restores coverage to 92% in
+simulation. That control isolates the source of the error. In operation,
+we would need to account for uncertainty in the pump schedule itself.
+
+[Run the notebook](https://github.com/otwin-core/otwin/blob/main/examples/10_from_model_to_twin.ipynb)
+using the [source installation](https://github.com/otwin-core/otwin/tree/main/tutorials#installation).
+The Quickstart also runs on PyPI 2.0.1.
 
 [Interoperability specification](https://github.com/otwin-core/otwin-spec) · [Contributing](https://github.com/otwin-core/otwin/blob/main/CONTRIBUTING.md) · [Apache 2.0](https://github.com/otwin-core/otwin/blob/main/LICENSE) · [Notice](https://github.com/otwin-core/otwin/blob/main/NOTICE)

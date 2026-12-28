@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="384" font-family="Arial, sans-serif" fill="#162b40"><rect width="1100" height="384" fill="white"/>
+<path d="M32 65H1068" stroke="#162b40" stroke-width="4"/>
+<text x="32" y="44" text-anchor="start" font-size="26" font-weight="700" fill="#162b40">Physical systems</text>
+<text x="1068" y="44" text-anchor="end" font-size="22" font-weight="400" fill="#162b40">Equipment · Sensors · Instrumentation</text>
+<path d="M32 319H1068" stroke="#162b40" stroke-width="4"/>
+<text x="32" y="362" text-anchor="start" font-size="26" font-weight="700" fill="#162b40">Engineering applications</text>
+<text x="1068" y="362" text-anchor="end" font-size="22" font-weight="400" fill="#162b40">Diagnosis · Forecasting · Optimization</text>
+<rect x="32" y="119" width="322.7469879518072" height="146" rx="8" fill="#eaf3fa"/>
+<text x="193.3734939759036" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#135ea1">Physical model</text>
+<text x="193.3734939759036" y="202" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Connect components</text>
+<text x="193.3734939759036" y="233" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Apply conservation laws</text>
+<path d="M358.7469879518072 192h25m-8 -7 8 7-8 7" fill="none" stroke="#526578" stroke-width="3"/>
+<rect x="388.6265060240964" y="119" width="322.7469879518072" height="146" rx="8" fill="#f0edff"/>
+<text x="550" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#5738bc">Learn from data</text>
+<text x="550" y="202" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Estimate parameters</text>
+<text x="550" y="233" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Check identifiability</text>
+<path d="M715.3734939759036 192h25m-8 -7 8 7-8 7" fill="none" stroke="#526578" stroke-width="3"/>
+<rect x="745.2530120481928" y="119" width="322.7469879518072" height="146" rx="8" fill="#e4f6f3"/>
+<text x="906.6265060240964" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#096961">Validation</text>
+<text x="906.6265060240964" y="202" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Test on unseen data</text>
+<text x="906.6265060240964" y="233" text-anchor="middle" font-size="21" font-weight="400" fill="#162b40">Measure interval coverage</text>
+<path d="M193.3734939759036 65v47m-7 -8 7 8 7-8" stroke="#526578" stroke-width="3" fill="none"/>
+<path d="M550 65v47m-7 -8 7 8 7-8" stroke="#526578" stroke-width="3" fill="none"/>
+<path d="M906.6265060240964 265v47m-7 -8 7 8 7-8" stroke="#526578" stroke-width="3" fill="none"/>
+</svg>
