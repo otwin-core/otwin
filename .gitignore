@@ -23,3 +23,4 @@ crates/otwin-engine/*.so
 # git patches and bundles exchanged during development
 *.patch
 *.bundle
+/tutorials/node_modules/

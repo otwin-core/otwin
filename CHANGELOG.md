@@ -10,6 +10,18 @@ version in anything you depend on.
 
 ## [Unreleased]
 
+## [2.1.0] — in preparation
+
+### Changed
+
+- The README now runs a hydraulic example tested directly from the wheel.
+  The ten notebooks are indexed in `tutorials/README.md`.
+- Tutorial 10 separates fitting, calibration and evaluation, and stress-tests
+  the forecast under an unannounced change in inflow.
+- `Envelope.min_coverage` sets an optional minimum for measured interval
+  coverage. Requests below the configured floor are refused.
+
+
 ### Added
 
 - **Ten tutorials** in `tutorials/`, covering every component in the library

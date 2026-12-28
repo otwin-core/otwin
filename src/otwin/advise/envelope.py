@@ -19,7 +19,9 @@ record that something was checked, the answer is that it was not checked, and
 ``not yet checked`` is not the same as ``fine``.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from numbers import Real
 from typing import Any
 
 import numpy as np
@@ -101,6 +103,10 @@ class Verdict:
         }
 
 
+def _fraction(value: Any) -> bool:
+    return isinstance(value, Real) and not isinstance(value, bool) and 0 <= value <= 1
+
+
 @dataclass
 class Envelope:
     """The range over which a twin has been shown to work.
@@ -122,6 +128,11 @@ class Envelope:
             catches it. Default False for compatibility with manifests written
             before identification was recorded; set it True for anything that
             extrapolates.
+        min_coverage: Optional lower bound on measured interval coverage.
+            If set, a manifest is mandatory for intervals. When calibration
+            includes ``coverage_by_horizon`` (step numbers as string keys),
+            both the overall and requested horizon must meet the floor.
+            Choose the floor before the audit. It is not a confidence bound.
         max_extrapolation: How far outside ``state_bounds`` to tolerate, as a
             fraction of each range. 0.0 means none at all.
 
@@ -143,6 +154,14 @@ class Envelope:
     requires_calibrated: bool = True
     requires_identified: bool = False
     max_extrapolation: float = 0.0
+    min_coverage: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.min_coverage is not None:
+            if not _fraction(self.min_coverage):
+                raise ValueError("min_coverage must be a fraction in [0, 1]")
+            if not self.requires_calibrated:
+                raise ValueError("min_coverage requires requires_calibrated=True")
 
     # ------------------------------------------------------------------
     @classmethod
@@ -262,6 +281,11 @@ class Envelope:
                 if not any(b.kind == "state" for b in breaches):
                     checked.append("operating point inside the identified range")
 
+        if manifest is None and wants_interval and self.requires_calibrated:
+            breaches.append(
+                Breach("calibration", "interval coverage requires a manifest")
+            )
+
         if manifest is not None:
             if self.requires_validated:
                 if not getattr(manifest, "is_validated", False):
@@ -325,7 +349,9 @@ class Envelope:
 
             if wants_interval and self.requires_calibrated:
                 calibration = getattr(manifest, "calibration", None) or {}
-                if calibration.get("empirical_coverage") is None:
+                if not isinstance(calibration, Mapping):
+                    breaches.append(Breach("calibration", "invalid calibration record"))
+                elif calibration.get("empirical_coverage") is None:
                     if calibration and "empirical_coverage" not in calibration:
                         detail = (
                             "calibration is recorded "
@@ -341,9 +367,31 @@ class Envelope:
                         )
                     breaches.append(Breach("calibration", detail))
                 else:
-                    checked.append(
-                        f"coverage measured at {calibration['empirical_coverage']:.2f}"
-                    )
+                    measures = {"coverage": calibration["empirical_coverage"]}
+                    if (
+                        self.min_coverage is not None
+                        and "coverage_by_horizon" in calibration
+                    ):
+                        by_step = calibration["coverage_by_horizon"]
+                        measures[f"coverage at step {horizon}"] = (
+                            by_step.get(str(horizon))
+                            if isinstance(by_step, Mapping) and horizon is not None
+                            else None
+                        )
+                    for label, value in measures.items():
+                        if not _fraction(value):
+                            breaches.append(
+                                Breach("calibration", f"{label} missing or invalid")
+                            )
+                        elif self.min_coverage is not None and value < self.min_coverage:
+                            breaches.append(
+                                Breach(
+                                    "calibration",
+                                    f"{label} {value:g} below minimum {self.min_coverage:g}",
+                                )
+                            )
+                        else:
+                            checked.append(f"{label} measured at {value:.2f}")
 
         return Verdict(answerable=not breaches, breaches=breaches, checked=checked)
 

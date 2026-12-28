@@ -64,28 +64,16 @@ jobs:
           echo "installed: $installed"
           test "$installed" = "numpy scipy " \
             || { echo "::error::base install pulled more than numpy and scipy"; exit 1; }
-      - name: The README quickstart, copy-pasted, from outside the source tree
-        # No engine wheel in this venv, on purpose: this is the NumPy fallback
-        # path, the one a user without a binary wheel gets.
+      - name: Run the README directly with the NumPy wheel
         run: |
-          cd /tmp && /tmp/fresh/bin/python -W ignore::otwin.EngineNotAvailable - <<'PY'
-          import otwin
-          from otwin.components.mechanical import Mass, Spring, Damper, ForceSource, Fixed
-
-          mass, spring, damper = Mass(1.0, name="mass"), Spring(20.0, name="spring"), Damper(0.3, name="damper")
-          weight, ceiling = ForceSource(1.0 * 9.81, name="weight"), Fixed(name="ceiling")
-
-          system = mass >> spring >> ceiling
-          system.connect(mass.flange, damper.a, weight.flange)
-          system.connect(damper.b, ceiling.port)
-
-          model = otwin.compile(system)
-          run = model.simulate(t_span=(0, 20), dt=0.05)
-          q = run["spring.extension"]
-          assert abs(q[-1] - weight.force / spring.stiffness) < 0.02, q[-1]
-          assert run.energy_balance()["max_violation"] <= 1e-12, "energy balance violated"
-          print("quickstart ok on the", model.backend, "backend; final extension", float(q[-1]))
-          PY
+          cd /tmp
+          fresh/bin/python -I "$GITHUB_WORKSPACE/tests/test_readme.py"
+      - name: Run all notebooks against the installed wheel and its tutorials extra
+        run: |
+          wheel=$(realpath dist/otwin-*.whl)
+          cd /tmp
+          fresh/bin/pip install "${wheel}[tutorials]" pytest
+          fresh/bin/python -I -m pytest --import-mode=importlib -q "$GITHUB_WORKSPACE/tests/test_tutorials.py"
 
   # The engine crate on its own: formatting, lints, unit tests. No Python.
   rust:

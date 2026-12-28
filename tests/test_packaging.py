@@ -122,7 +122,9 @@ def test_no_source_file_points_at_one_of_the_old_split_distributions() -> None:
     )
 
 
-@pytest.mark.parametrize("extra", ["modbus", "sunspec", "nn", "gp", "field", "all"])
+@pytest.mark.parametrize(
+    "extra", ["modbus", "sunspec", "nn", "gp", "field", "tutorials", "all"]
+)
 def test_the_documented_extras_are_all_declared(extra: str) -> None:
     """The extras the READMEs and error messages promise, pinned one by one.
 
