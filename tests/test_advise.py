@@ -616,3 +616,34 @@ def test_absent_state_bounds_do_not_refuse_when_no_state_is_asked_about():
     verdict = env.check(horizon=10)
     assert verdict, verdict.explain()
     assert not any(b.kind == "state" for b in verdict.breaches)
+
+
+def test_interval_requires_evidence_and_respects_the_floor():
+    env = Envelope(max_horizon=36, min_coverage=0.9)
+    assert not env.check(horizon=36, wants_interval=True)
+    for value in (0.0488, 0.899, -1, 1.01, np.inf, np.nan, True, "0.91", None):
+        m = _manifest(VALIDATED, {"empirical_coverage": value})
+        assert not env.check(horizon=36, manifest=m, wants_interval=True)
+        assert env.check(horizon=36, manifest=m)
+    m = _manifest(VALIDATED, {"empirical_coverage": 0.90})
+    assert env.check(horizon=36, manifest=m, wants_interval=True)
+
+
+def test_overall_coverage_cannot_hide_a_bad_or_missing_horizon():
+    env = Envelope(max_horizon=36, min_coverage=0.9)
+    m = _manifest(
+        VALIDATED,
+        {"empirical_coverage": 0.94, "coverage_by_horizon": {"1": 0.93, "36": 0.1}},
+    )
+    assert env.check(horizon=1, manifest=m, wants_interval=True)
+    for h in (None, 2, 36):
+        with pytest.raises(OutsideEnvelope):
+            env.require(horizon=h, manifest=m, wants_interval=True)
+
+
+def test_invalid_coverage_policy():
+    for value in (True, -0.01, 1.01, np.nan):
+        with pytest.raises(ValueError):
+            Envelope(min_coverage=value)
+    with pytest.raises(ValueError):
+        Envelope(min_coverage=0.9, requires_calibrated=False)

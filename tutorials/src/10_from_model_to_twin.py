@@ -31,19 +31,15 @@
 # Q = C_v · opening · √(Δp).
 
 # %%
-import warnings
 
 import numpy as np
 import pandas as pd
-import seaborn as sns
 
 import otwin
 from otwin import expr as ex
 from otwin.components.base import Component, Composite, ResistorBranch
 from otwin.components.hydraulic import Atmosphere, FlowSource, Tank
 
-sns.set_theme(style="whitegrid", palette=["#1d1d1f", "#7a2ffc", "#52525b", "#6e6e73"])
-warnings.filterwarnings("ignore", category=UserWarning)
 AREA = 150.0  # m2, the elevated tank
 
 
@@ -169,31 +165,27 @@ print(
 twin = fit.model
 
 # %% [markdown]
-# The fitted coefficient lands on the true one to within the noise, and the
-# identifiability check says the data determined it: the inflow changes four
-# times a day, so the level responds to the valve in a way the fit can see. A flat
-# inflow would have left C_v confounded with the pump flow, and the verdict would
-# have said so.
+# The fit recovers the coefficient under a known inflow schedule.
 #
 # ## Step 4. Forecast with a calibrated range
 #
-# A forecast six hours ahead starts from the last reading and runs the fitted model
-# forward with the known pump schedule. How wrong is it? Collect genuine six-hour
-# errors from rolling origins inside the first ten days, then calibrate a 90 %
-# band that widens with the horizon.
+# Fit on days [0, 3), calibrate on [3, 10), audit on [10, 14). Each origin
+# starts from the last observed level. Only the pump plan is known in advance.
+# Fix the acceptance floor now, before looking at the audit.
 
 # %%
 from otwin.forecast import horizon_conformal, rolling_origin_residuals
 
+MIN_COVERAGE = 0.90
 H = 36  # 36 steps of 10 min = 6 h
 
 
-def forecaster(history, horizon):
+def forecaster(history, horizon, plan=inflow):
     k = len(history)
     out = twin.simulate(
         t=t[k - 1 : k + horizon],
         x0={"tower.tank.volume": AREA * float(history[-1])},
-        inputs={"inflow": inflow[k - 1 : k + horizon]},
+        inputs={"inflow": plan[k - 1 : k + horizon]},
         solver="rk4",
     )
     return out["tower.tank.level"][1:]
@@ -201,7 +193,11 @@ def forecaster(history, horizon):
 
 calibration_days = t < 10 * 86400
 res, hor = rolling_origin_residuals(
-    forecaster, measured[calibration_days], step=12, min_train=144, max_horizon=H
+    forecaster,
+    measured[calibration_days],
+    step=12,
+    min_train=int(fit_days.sum()),
+    max_horizon=H,
 )
 band = horizon_conformal(res, hor, level=0.9, max_horizon=H)
 print(
@@ -210,39 +206,41 @@ print(
 )
 
 # %% [markdown]
-# The band is a few centimetres: the model is good, and the band grows with the
-# horizon as errors accumulate. These are *forecast* errors, not fitting
-# residuals; calibrating on fitting residuals gives a band about ten times too
-# narrow, which is the mistake Otwin's interface is built to prevent.
+# The width depends on the errors observed at each horizon. It need not
+# increase monotonically.
 #
-# ## Step 5. Audit the range on days the model never saw
+# ## Step 5. Audit the last four days
 #
-# Days 10 to 14 were used for nothing so far. Forecast from every hour, compare
-# with what happened, and ask: did the 90 % range hold 90 %, overall and by
-# horizon?
+# Hourly forecast origins overlap. The binomial intervals below assume
+# independence and can understate uncertainty. Use the fractions descriptively.
 
 # %%
 from otwin.audit import coverage_audit
 
-obs, pred, lo, up, hh = [], [], [], [], []
-for k in range(int(10 * 86400 / DT), t.size - H, 6):
-    p = forecaster(measured[:k], H)
-    low, high = band.apply(p)
-    obs.append(measured[k : k + H])
-    pred.append(p)
-    lo.append(low)
-    up.append(high)
-    hh.append(np.arange(1, H + 1))
-cat = np.concatenate
-audit = coverage_audit(
-    cat(obs),
-    cat(pred),
-    cat(lo),
-    cat(up),
-    level=0.9,
-    horizons=cat(hh),
-    tranches=[0, 6, 18, 36],
-)
+cut = int(calibration_days.sum())
+
+
+def evaluate(readings, plan):
+    obs, pred, lo, up = [], [], [], []
+    for k in range(cut, t.size - H + 1, 6):
+        p = forecaster(readings[:k], H, plan)
+        low, high = band.apply(p)
+        obs.append(readings[k : k + H])
+        pred.append(p)
+        lo.append(low)
+        up.append(high)
+    report = coverage_audit(
+        *map(np.concatenate, (obs, pred, lo, up)),
+        level=0.9,
+        horizons=np.tile(np.arange(1, H + 1), len(obs)),
+        tranches=[0, 6, 18, 36],
+    )
+    hits = (np.array(obs) >= lo) & (np.array(obs) <= up)
+    mae_cm = 100 * np.mean(abs(np.array(obs)[:, -1] - np.array(pred)[:, -1]))
+    return report, hits.mean(axis=0), float(mae_cm)
+
+
+audit, by_step, mae = evaluate(measured, inflow)
 rows = [audit.overall, *audit.tranches]
 print(
     pd.DataFrame(
@@ -264,37 +262,9 @@ print(
 )
 
 # %% [markdown]
-# The verdict per tranche says whether the delivered coverage is consistent with
-# the stated 90 %, with a confidence interval that accounts for how many contrasts
-# each tranche has. A range that covers more than it states is reported as wider
-# than it needs to be, not as a success. Here every tranche is consistent with the
-# stated level. When the overall number is on target but a tranche is not, this
-# view is what shows it: a band that widens with the horizon by a fitted power law
-# can give the short horizons less than they need and the long ones more. The
-# bias column is the median signed error: a systematic offset shows here before
-# it shows in coverage.
+# A pooled coverage fraction can hide a failure at the requested horizon.
+# We therefore retain the fraction for each forecast step.
 
-# %%
-k = int(12 * 86400 / DT) + 48  # day 12, 08:00
-p = forecaster(measured[:k], H)
-low, high = band.apply(p)
-frame = pd.DataFrame(
-    {"hour": (t[k - 72 : k + H] - t[k]) / 3600, "measured": measured[k - 72 : k + H]}
-)
-fc = pd.DataFrame(
-    {"hour": (t[k : k + H] - t[k]) / 3600, "forecast": p, "low": low, "high": high}
-)
-ax = sns.lineplot(data=frame, x="hour", y="measured", color="#1d1d1f", label="measured")
-sns.lineplot(
-    data=fc, x="hour", y="forecast", color="#7a2ffc", ls="--", label="forecast", ax=ax
-)
-ax.fill_between(fc["hour"], fc["low"], fc["high"], color="#efe6ff", label="90 % range")
-ax.axvline(0, color="#6e6e73", lw=0.8)
-ax.set_ylabel("tower level (m)")
-ax.set_title("Six hours ahead from day 12, 08:00")
-ax.legend()
-
-# %% [markdown]
 # ## Step 6. Record it, and let the twin say no
 #
 # The manifest records what was fitted, how it was validated and what coverage was
@@ -318,7 +288,10 @@ manifest = TwinManifest(
         "rolling_origin", horizon=H, n_residuals=int(res.size)
     ),
     calibration=TwinManifest.calibrated_by(
-        "horizon_conformal", empirical_coverage=audit.overall.coverage, level=0.9
+        "horizon_conformal",
+        empirical_coverage=audit.overall.coverage,
+        level=0.9,
+        coverage_by_horizon={str(i): float(v) for i, v in enumerate(by_step, 1)},
     ),
     identification=TwinManifest.identified_by(
         "sensitivity", parameters=fit.identifiability.verdicts
@@ -329,11 +302,12 @@ manifest = TwinManifest(
 )
 envelope = Envelope(
     state_bounds=[
-        (AREA * measured.min(), AREA * measured.max())
+        (AREA * measured[fit_days].min(), AREA * measured[fit_days].max())
     ],  # per state, in state order
     max_horizon=H,
     requires_validated=True,
     requires_calibrated=True,
+    min_coverage=MIN_COVERAGE,
     requires_identified=True,
 )
 for horizon, level in ((H, 1.5), (2 * H, 1.5), (H, 7.0)):
@@ -354,6 +328,62 @@ for horizon, level in ((H, 1.5), (2 * H, 1.5), (H, 7.0)):
 # horizon. The third asks about a level the fit never saw and is refused for that.
 # A refusal is not a failure: the twin has not been shown to answer, and a number
 # would hide that.
+#
+# ## Step 7. What if the planned inflow is wrong?
+#
+# Change the simulated inflow after calibration, keeping the same sensor noise.
+# The predictor continues to use the plan. As a control, repeat with perfect
+# knowledge of future inflow. This second run is only possible in simulation.
+# Each verdict below is retrospective and requires an updated audit.
+
+# %%
+from dataclasses import replace
+
+stress = []
+for shift in (0, 0.01, 0.02, 0.05):
+    known_plan = inflow.copy()
+    known_plan[cut:] *= 1 + shift
+    actual = truth.simulate(
+        t=t,
+        inputs={"inflow": known_plan},
+        x0={"tower.tank.volume": AREA * 2.0},
+        solver="rk4",
+    )
+    readings = actual["tower.tank.level"] + (measured - level_true)
+    report, rates, error = evaluate(readings, inflow)
+    control, _, _ = evaluate(readings, known_plan)
+    updated = replace(
+        manifest,
+        calibration=TwinManifest.calibrated_by(
+            "horizon_conformal",
+            empirical_coverage=report.overall.coverage,
+            level=0.9,
+            coverage_by_horizon={str(i): float(v) for i, v in enumerate(rates, 1)},
+        ),
+    )
+    decision = envelope.check(
+        state=[AREA * 1.5], horizon=H, manifest=updated, wants_interval=True
+    )
+    stress.append(
+        dict(
+            shift=shift,
+            coverage=report.overall.coverage,
+            six_hours=float(rates[-1]),
+            mae_cm=error,
+            known=control.overall.coverage,
+            admitted=bool(decision),
+        )
+    )
+print(pd.DataFrame(stress).round(4).to_string(index=False))
+
+# %% [markdown]
+# ![Impact of unexpected inflow on empirical coverage](images/inflow.svg)
+#
+# `coverage` pools all horizons. `six_hours` is coverage at step 36 and
+# `mae_cm` is its mean absolute error. `known` pools the perfect-input control.
+# This is one synthetic trajectory. To apply the model in the field, represent
+# plausible future inputs and refresh the audit as measurements arrive.
+# The envelope cannot detect a change that has not been reported to it.
 #
 # ## What to take from this
 #

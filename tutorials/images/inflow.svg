@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="416" viewBox="0 0 880 416" font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" fill="#1d1d1f" role="img">
+<title>Water tower forecast coverage under inflow error</title>
+<desc>Simulated coverage pooled across forecast horizons from ten minutes to six hours. 0% extra inflow: 92.0%. 1% extra inflow: 28.6%. 2% extra inflow: 13.5%. 5% extra inflow: 4.8%.</desc>
+<rect width="880" height="416" fill="white"/>
+<text x="32" y="40" font-weight="700" font-size="26">A small inflow error can invalidate the forecast interval</text>
+<text x="32" y="70" font-size="17" fill="#515154">Simulated water tower · Empirical coverage across 36 horizons, 10 min to 6 h</text>
+<path d="M92 325H791" stroke="#d2d2d7"/>
+  <text x="80" y="330" text-anchor="end" font-family="monospace" font-size="15" fill="#515154">0%</text>
+<path d="M92 267.75H791" stroke="#d2d2d7"/>
+  <text x="80" y="272.75" text-anchor="end" font-family="monospace" font-size="15" fill="#515154">25%</text>
+<path d="M92 210.5H791" stroke="#d2d2d7"/>
+  <text x="80" y="215.5" text-anchor="end" font-family="monospace" font-size="15" fill="#515154">50%</text>
+<path d="M92 153.25H791" stroke="#d2d2d7"/>
+  <text x="80" y="158.25" text-anchor="end" font-family="monospace" font-size="15" fill="#515154">75%</text>
+<path d="M92 96H791" stroke="#d2d2d7"/>
+  <text x="80" y="101" text-anchor="end" font-family="monospace" font-size="15" fill="#515154">100%</text>
+<rect x="150.73059360730588" y="114.38870000000001" width="99.08675799086758" height="210.61129999999997" fill="#7a2ffc"/>
+  <g font-size="18" font-family="monospace" text-anchor="middle">
+  <text x="200.27397260273966" y="158.38870000000003" fill="white" font-weight="700">92.0%</text>
+  <text x="200.27397260273966" y="354">0%</text></g>
+<rect x="310.54794520547944" y="259.5747" width="99.08675799086758" height="65.4253" fill="#7a2ffc"/>
+  <g font-size="18" font-family="monospace" text-anchor="middle">
+  <text x="360.0913242009132" y="249.5747" fill="#1d1d1f" font-weight="700">28.6%</text>
+  <text x="360.0913242009132" y="354">+1%</text></g>
+<rect x="470.36529680365294" y="294.1079" width="99.08675799086758" height="30.892100000000028" fill="#7a2ffc"/>
+  <g font-size="18" font-family="monospace" text-anchor="middle">
+  <text x="519.9086757990867" y="284.1079" fill="#1d1d1f" font-weight="700">13.5%</text>
+  <text x="519.9086757990867" y="354">+2%</text></g>
+<rect x="630.1826484018264" y="313.9622" width="99.08675799086758" height="11.037800000000004" fill="#7a2ffc"/>
+  <g font-size="18" font-family="monospace" text-anchor="middle">
+  <text x="679.7260273972603" y="303.9622" fill="#1d1d1f" font-weight="700">4.8%</text>
+  <text x="679.7260273972603" y="354">+5%</text></g>
+<path d="M92 118.9H791" stroke="#b45309" stroke-dasharray="6 4" stroke-width="2"/>
+<text x="800" y="123.9" font-size="16" fill="#b45309">90%</text>
+<text x="440" y="393" font-size="18" text-anchor="middle">Actual inflow above the pump schedule</text>
+</svg>

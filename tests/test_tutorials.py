@@ -49,6 +49,19 @@ def test_the_notebook_runs(path: Path) -> None:
             finally:
                 plt.close("all")
 
+    if path.stem == "10_from_model_to_twin":
+        assert ns["res"].size == 2988
+        assert (
+            ns["envelope"].state_bounds[0][1]
+            == ns["AREA"] * ns["measured"][ns["fit_days"]].max()
+        )
+        baseline, *shifted = ns["stress"]
+        assert baseline["admitted"]
+        for row in shifted:
+            assert not row["admitted"]
+            assert row["coverage"] < 0.4
+            assert row["known"] >= ns["MIN_COVERAGE"]
+
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=[p.stem for p in NOTEBOOKS])
 def test_the_page_and_the_notebook_carry_the_same_code(path: Path) -> None:
@@ -67,3 +80,10 @@ def test_there_are_ten_tutorials_with_their_images() -> None:
     for p in NOTEBOOKS:
         n = p.stem[:2]
         assert (ROOT / "tutorials" / "images" / f"t{n}_drawing.png").is_file()
+
+
+def test_index_links_every_page_and_notebook():
+    index = (ROOT / "tutorials" / "README.md").read_text(encoding="utf-8")
+    for path in NOTEBOOKS:
+        assert f"]({path.stem}.md)" in index
+        assert f"](../examples/{path.name})" in index
