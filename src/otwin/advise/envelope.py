@@ -104,6 +104,7 @@ class Verdict:
 
 
 def _fraction(value: Any) -> bool:
+    """Return whether a value is a real number between zero and one inclusive."""
     return isinstance(value, Real) and not isinstance(value, bool) and 0 <= value <= 1
 
 
