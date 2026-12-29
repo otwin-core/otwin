@@ -8,7 +8,11 @@ def test_readme():
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
         encoding="utf-8"
     )
-    (example,) = re.findall(r"^```python\n(.*?)^```", readme, re.M | re.S)
+    examples = re.findall(
+        r"^<!-- otwin-quickstart -->\s*^```python\n(.*?)^```$", readme, re.M | re.S
+    )
+    assert len(examples) == 1, "Mark one Python block with <!-- otwin-quickstart -->"
+    example = examples[0]
     ns = {}
     exec(compile(example, "README.md", "exec"), ns)
     run = ns["run"]

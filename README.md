@@ -38,7 +38,7 @@ never seen.
 
 Install Otwin with Python 3.10 or later.
 
-```python
+```bash
 pip install otwin
 ```
 
@@ -76,6 +76,7 @@ How high will it be after one hour?
 
 Python:
 
+<!-- otwin-quickstart -->
 ```python
 import otwin
 from otwin.components.hydraulic import Pipe, Pump, Tank
@@ -115,7 +116,7 @@ model = Otwin.compile(
 
 tr = simulate(model, 0.0:10.0:3600.0)
 
-println(round(tr["tower.level"][end]; digits=3))
+println("Tower level: ", round(tr["tower.level"][end]; digits=3), " m")
 ```
 
 Expected output: `Tower level: 2.827 m`.
@@ -147,7 +148,7 @@ can check the estimate against the value used to generate them.
 > **Data.** The valve’s flow coefficient is unknown. With measured inflow, level and a known valve opening, Otwin estimates the coefficient from the first three days. The estimate agrees with the simulated value to four significant figures.
 
 > [!IMPORTANT]
-**Confidence.** Does that agreement make the level forecast reliable? We calibrate prediction intervals on the next seven days and test them on the final four. Then we let the pump deliver more water than scheduled without telling the forecasting model.
+> **Confidence.** Does that agreement make the level forecast reliable? We calibrate prediction intervals on the next seven days and test them on the final four. Then we let the pump deliver more water than scheduled without telling the forecasting model.
 
 <br>
 
@@ -158,9 +159,9 @@ can check the estimate against the value used to generate them.
 > Output: At **1% excess inflow**, the six-hour mean absolute error rises from **1.02 cm to 8.06 cm**. Across all horizons, only **28.6%** of observations fall inside the intervals. With a 90% minimum, Otwin rejects the intervals once the audit is updated. Giving the model the actual future inflow restores coverage to 92% in simulation. That control isolates the source of the error. In operation, we would need to account for uncertainty in the pump schedule itself.
 
 
-<div align="center"
+<div align="center">
 
 <sub> [Interoperability](https://github.com/otwin-core/otwin-spec) &nbsp;&nbsp; [Contributing](https://github.com/otwin-core/otwin/blob/main/CONTRIBUTING.md) &nbsp;&nbsp;  [Notice](https://github.com/otwin-core/otwin/blob/main/NOTICE) &nbsp;&nbsp;
-Copyright Otwin 2026 <sub>
-  
+Copyright Otwin 2026 </sub>
+
 </div>
