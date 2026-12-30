@@ -424,23 +424,24 @@ class Model:
         return {"dH_dt": dH, "dissipated": dH - supplied, "supplied": supplied}
 
     def check_structure(
-        self, x: Array | State | None = None, tol: float = 1e-10
+        self, x: Array | State | None = None, tol: float = 1e-10, *, u: Any = None
     ) -> dict[str, tuple[bool, float]]:
         """Skew-symmetry of J and positive semidefiniteness of R at a state."""
-        env = self._ir.environment(
-            np.asarray(x if x is not None else self._x0, dtype=float),
-            params=self._backend.get_params(),
-        )
-        J = np.array([[e.evaluate(env) for e in row] for row in self._ir.J], dtype=float)
-        R = np.array([[e.evaluate(env) for e in row] for row in self._ir.R], dtype=float)
+        matrices = self.structure(x, u=u)
+        J, R = matrices["J"], matrices["R"]
         skew = float(np.max(np.abs(J + J.T))) if J.size else 0.0
         eig = float(np.min(np.linalg.eigvalsh((R + R.T) / 2))) if R.size else 0.0
         return {"J_skew": (skew <= tol, skew), "R_psd": (eig >= -tol, eig)}
 
-    def structure(self, x: Array | State | None = None) -> dict[str, Array]:
-        """Numerical J, R, G, D at a state."""
+    def structure(
+        self, x: Array | State | None = None, *, u: Any = None
+    ) -> dict[str, Array]:
+        """Numerical J, R, G, D at a state and optional control settings."""
+        if isinstance(x, State) and u is None:
+            u = x.inputs
         env = self._ir.environment(
             np.asarray(x if x is not None else self._x0, dtype=float),
+            u=self._u(u),
             params=self._backend.get_params(),
         )
 

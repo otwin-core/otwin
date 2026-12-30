@@ -148,6 +148,13 @@ state, and tanks in series tending to plug flow as `(1 + k tau / n)^-n`. The
 implicit factor, keeps every amount non-negative and every mass balance exact
 at any step size; the general integrators do neither for `k dt` above 1.
 
+### Hydraulic valves
+
+`Valve` accepts a parameter or an opening command. `CheckValve` limits
+reverse flow. Tests check the closed-form tank level, orifice equivalence,
+isolation, energy and volume in a two-tank system, and the explicit leak
+required with imposed flow. See [scope and example](docs/developer/valves.md).
+
 ## Next
 
 ### 8. Chemistry, part two: towards a biological treatment plant
@@ -185,16 +192,8 @@ published reference.
 
 Devices are added when a twin of a water, process or energy system needs them
 and no open model already covers the case. Each one is built from primitives
-and ships with a hand-checked example. The first two items:
+and ships with a hand-checked example. Next up:
 
-- **Valves and check valves.** A valve whose opening is either a parameter or
-  an input of the model, so that a controller can drive it. A check valve
-  that blocks reverse flow apart from a stated leak and never creates energy.
-  A closed valve in series with the inertia of the water is a water hammer:
-  the compiler refuses it with a reason, or requires a stated minimum leak,
-  and never divides by zero. Done when a tank draining through a valve matches
-  its closed form, a fully open valve reproduces an orifice, and two tanks
-  joined by a check valve never gain energy.
 - **Nonlinear algebraic networks.** Today the compiler refuses a node where
   nonlinear laws meet and no storage element fixes the pressure or voltage,
   such as a valve and a nozzle in series, or two valves in parallel. The
