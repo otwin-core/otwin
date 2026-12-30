@@ -31,6 +31,7 @@ components in use.
 - **Chemical**: [`Species`](#species), [`Reaction`](#reaction), [`Dose`](#dose), [`Outflow`](#outflow), [`Accumulator`](#accumulator), [`MixedReactor`](#mixedreactor), [`TanksInSeries`](#tanksinseries)
 - **Two-ports**: [`Transformer`](#transformer), [`Gyrator`](#gyrator)
 - **Composites**: [`DCMotor`](#dcmotor), [`Battery`](#battery)
+- **Membranes**: [`Microfiltration`](#microfiltration), [`Ultrafiltration`](#ultrafiltration), [`Nanofiltration`](#nanofiltration), [`ReverseOsmosis`](#reverseosmosis)
 - **Fundamental (any domain)**: [`Storage`](#storage), [`Dissipator`](#dissipator), [`Source`](#source), [`Reference`](#reference), [`Transformer`](#transformer-any-domain), [`Gyrator`](#gyrator-any-domain)
 
 ## Electrical
@@ -1624,6 +1625,150 @@ An equivalent-circuit battery: OCV(soc) + R0 + RC pairs, optional thermal.
 | `battery.current` | A |
 | `battery.temperature` | K |
 | `battery.heat_flow` | W |
+
+## Membranes
+
+Hydraulic permeate branches. See [Membrane separation](../modeling/membranes.md).
+
+### Microfiltration
+
+`otwin.components.membrane.Microfiltration(area, permeability, fouling=0, name=None)`
+
+Darcy microfiltration. Supply measured clean permeance in m/(Pa s).
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `microfiltration.area` | m^2 | 10 | > 0 | active area |
+| `microfiltration.permeability` | m/(Pa s) | 1e-10 | > 0 | clean water permeance at operating temperature |
+| `microfiltration.fouling` | — | 0 | ≥ 0 | added resistance relative to clean |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `microfiltration.pressure` | Pa |
+| `microfiltration.flow` | m^3/s |
+| `microfiltration.power` | W |
+| `microfiltration.pressure_drop` | Pa |
+| `microfiltration.flux` | m/s |
+
+### Ultrafiltration
+
+`otwin.components.membrane.Ultrafiltration(area, permeability, fouling=0, name=None)`
+
+Darcy ultrafiltration. Supply measured clean permeance in m/(Pa s).
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `ultrafiltration.area` | m^2 | 10 | > 0 | active area |
+| `ultrafiltration.permeability` | m/(Pa s) | 1e-10 | > 0 | clean water permeance at operating temperature |
+| `ultrafiltration.fouling` | — | 0 | ≥ 0 | added resistance relative to clean |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `ultrafiltration.pressure` | Pa |
+| `ultrafiltration.flow` | m^3/s |
+| `ultrafiltration.power` | W |
+| `ultrafiltration.pressure_drop` | Pa |
+| `ultrafiltration.flux` | m/s |
+
+### Nanofiltration
+
+`otwin.components.membrane.Nanofiltration(area, permeability, feed_osmotic_pressure, solute_permeability, fouling=0, name=None)`
+
+Effective single-solute nanofiltration. Excludes ion-specific selectivity.
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `nanofiltration.area` | m^2 | 10 | > 0 | active area |
+| `nanofiltration.permeability` | m/(Pa s) | 1e-10 | > 0 | clean water permeance at operating temperature |
+| `nanofiltration.fouling` | — | 0 | ≥ 0 | added resistance relative to clean |
+| `nanofiltration.feed_osmotic_pressure` | Pa | 100000 | ≥ 0 | local feed osmotic pressure |
+| `nanofiltration.solute_permeability` | m/s | 1e-07 | ≥ 0 | solute transport coefficient B |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `nanofiltration.pressure` | Pa |
+| `nanofiltration.flow` | m^3/s |
+| `nanofiltration.power` | W |
+| `nanofiltration.pressure_drop` | Pa |
+| `nanofiltration.flux` | m/s |
+| `nanofiltration.rejection` | — |
+| `nanofiltration.osmotic_drop` | Pa |
+
+### ReverseOsmosis
+
+`otwin.components.membrane.ReverseOsmosis(area, permeability, feed_osmotic_pressure, solute_permeability, fouling=0, name=None)`
+
+Reverse osmosis with pressure-dependent rejection and fixed feed conditions.
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `reverseosmosis.area` | m^2 | 10 | > 0 | active area |
+| `reverseosmosis.permeability` | m/(Pa s) | 1e-10 | > 0 | clean water permeance at operating temperature |
+| `reverseosmosis.fouling` | — | 0 | ≥ 0 | added resistance relative to clean |
+| `reverseosmosis.feed_osmotic_pressure` | Pa | 100000 | ≥ 0 | local feed osmotic pressure |
+| `reverseosmosis.solute_permeability` | m/s | 1e-07 | ≥ 0 | solute transport coefficient B |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `reverseosmosis.pressure` | Pa |
+| `reverseosmosis.flow` | m^3/s |
+| `reverseosmosis.power` | W |
+| `reverseosmosis.pressure_drop` | Pa |
+| `reverseosmosis.flux` | m/s |
+| `reverseosmosis.rejection` | — |
+| `reverseosmosis.osmotic_drop` | Pa |
 
 ## Fundamental (any domain)
 
