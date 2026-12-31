@@ -14,7 +14,7 @@ flowchart TB
     E["electrical<br/>voltage / current<br/>6 components"]:::dom
     M["mechanical<br/>velocity / force<br/>6 components"]:::dom
     R["rotational<br/>angular velocity / torque<br/>6 components"]:::dom
-    H["hydraulic<br/>pressure / flow<br/>9 components"]:::dom
+    H["hydraulic<br/>pressure / flow<br/>11 components"]:::dom
     T["thermal<br/>temperature / heat flow<br/>6 components"]:::dom
     F["fundamental<br/>Storage · Dissipator · Source · Reference<br/>the roles, any domain"]:::x
     TP["twoport<br/>Transformer · Gyrator<br/>couple two domains"]:::x
@@ -271,6 +271,8 @@ flowchart LR
     H2["FluidInertance · a, b<br/>inertance [Pa s²/m³] · flow=<br/>state: flow_momentum [Pa s]"]:::ts
     H3["Orifice · a, b<br/>area · discharge_coefficient · density<br/>Q = sign(Δp) c_d A √(2|Δp|/ρ)"]:::rs
     H4["Pipe · a, b<br/>one of: resistance= (laminar)<br/>friction= (turbulent) · law="]:::rs
+    H8["Valve · a, b<br/>opening · leak"]:::rs
+    H9["CheckValve · a, b<br/>reverse leak"]:::rs
     H4b["Filter · a, b<br/>resistance · fouling (0 = clean)<br/>Δp = R (1 + fouling) Q · output: pressure_drop"]:::rs
     H5["PressureSource · a, b<br/>pressure: None → input"]:::ax
     H6["FlowSource · a, b<br/>flow: None → input (demand)"]:::tx

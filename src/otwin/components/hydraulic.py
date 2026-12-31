@@ -18,6 +18,7 @@ from .base import (
     Composite,
     Ground,
     Law,
+    Port,
     ResistorBranch,
     SourceBranch,
     StorageBranch,
@@ -26,6 +27,8 @@ from .base import (
 __all__ = [
     "Tank",
     "Orifice",
+    "Valve",
+    "CheckValve",
     "Pipe",
     "FluidInertance",
     "FlowSource",
@@ -127,6 +130,8 @@ class Orifice(Component):
 
     domain = "hydraulic"
     type_name = "orifice"
+    a: Port
+    b: Port
 
     def __init__(
         self,
@@ -153,13 +158,133 @@ class Orifice(Component):
         ``Q = sign(dp) Cd A sqrt(2 |dp| / rho)`` and its inverse
         ``dp = rho Q |Q| / (2 Cd^2 A^2)``."""
 
+        return [ResistorBranch(self, self.a, self.b, law=self._flow, inverse=self._drop)]
+
+    def _flow(self, dp: Expr) -> Expr:
+        """Full-area flow from pressure drop."""
+        return ex.sign(dp) * self.cd * self.a_ * ex.sqrt(2 * abs(dp) / self.rho)
+
+    def _drop(self, q: Expr) -> Expr:
+        """Full-area pressure drop from flow."""
+        return self.rho * q * abs(q) / (2 * self.cd * self.cd * self.a_ * self.a_)
+
+
+class _ValveBase(Orifice):
+    """An orifice with a bounded effective area."""
+
+    leak: float
+
+    def _restriction(
+        self, forward: Expr, reverse: Expr, controlled: bool
+    ) -> list[Branch]:
+        """Share the orifice equations across restrictions with directional areas."""
+
+        def fraction(x: Expr) -> Expr:
+            return forward if forward is reverse else ex.where(x > 0, forward, reverse)
+
         def law(dp: Expr) -> Expr:
-            return ex.sign(dp) * self.cd * self.a_ * ex.sqrt(2 * abs(dp) / self.rho)
+            return self._flow(dp) * fraction(dp)
 
         def inverse(q: Expr) -> Expr:
-            return self.rho * q * abs(q) / (2 * self.cd * self.cd * self.a_ * self.a_)
+            return self._drop(q / fraction(q))
 
-        return [ResistorBranch(self, self.a, self.b, law=law, inverse=inverse)]
+        reason = "a valve with imposed flow or fluid inertia requires leak > 0"
+        return [
+            ResistorBranch(
+                self,
+                self.a,
+                self.b,
+                law=law,
+                inverse=inverse if self.leak else None,
+                imposed_flow_error=None if self.leak else reason,
+                control="opening" if controlled else None,
+            )
+        ]
+
+
+def _fraction(value: float, name: str) -> float:
+    """Check a fraction at construction, including non-finite values."""
+    if not 0 <= value <= 1:
+        raise ValueError(f"{name} must be in [0, 1]")
+    return float(value)
+
+
+class Valve(_ValveBase):
+    """Bidirectional throttling or isolation with linear effective area.
+
+    Set ``opening=None`` to drive the dimensionless input ``<name>.opening``
+    (zero by default). Otherwise opening is a parameter. Commands saturate
+    at 0 and 1. The effective fraction is leak + (1 - leak) * opening.
+    The fixed ``leak`` is a fraction of full area, not a flow in m³/s.
+    A positive leak is required in series with an imposed flow or inertia.
+    This quasi-steady restriction does not model water hammer.
+    """
+
+    type_name = "valve"
+
+    def __init__(
+        self,
+        area: float = 0.01,
+        *,
+        opening: float | None = 1.0,
+        leak: float = 0.0,
+        discharge_coefficient: float = 0.6,
+        density: float = 1000.0,
+        name: str | None = None,
+    ) -> None:
+        super().__init__(
+            area, discharge_coefficient=discharge_coefficient, density=density, name=name
+        )
+        self.leak = _fraction(leak, "leak")
+        self._opening = (
+            None
+            if opening is None
+            else self.add_parameter(
+                "opening",
+                _fraction(opening, "opening"),
+                "",
+                "opening fraction",
+                False,
+                True,
+            )
+        )
+
+    def branches(self) -> list[Branch]:
+        """Scale the orifice law and invert it only for positive minimum area."""
+        u = self._opening
+        if u is None:
+            u = ex.symbol("input", f"{self.name}.opening")
+        fraction = self.leak + (1 - self.leak) * ex.minimum(1.0, ex.maximum(0.0, u))
+        return self._restriction(fraction, fraction, self._opening is None)
+
+
+class CheckValve(_ValveBase):
+    """Passive check valve from a to b with zero cracking pressure.
+
+    Forward flow follows the full orifice law. Reverse flow is multiplied
+    by the fixed area fraction ``leak``, zero by default. An imposed flow
+    or fluid inertance in series requires a positive leak.
+    """
+
+    type_name = "check_valve"
+
+    def __init__(
+        self,
+        area: float = 0.01,
+        *,
+        leak: float = 0.0,
+        discharge_coefficient: float = 0.6,
+        density: float = 1000.0,
+        name: str | None = None,
+    ) -> None:
+        super().__init__(
+            area, discharge_coefficient=discharge_coefficient, density=density, name=name
+        )
+        self.leak = _fraction(leak, "leak")
+
+    def branches(self) -> list[Branch]:
+        """Use the same flow direction for both direct and inverse area laws."""
+        return self._restriction(ex.const(1.0), ex.const(self.leak), False)
 
 
 class Pipe(Component):

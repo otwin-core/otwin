@@ -293,6 +293,9 @@ class ResistorBranch(Branch):
 
     law: Law | None = field(default=lambda v: v)
     inverse: Law | None = None
+    # A modulation input changes the law but does not supply power.
+    control: str | None = None
+    imposed_flow_error: str | None = None
 
 
 @dataclass(eq=False)
