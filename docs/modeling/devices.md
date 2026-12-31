@@ -182,3 +182,43 @@ found the states (the charge stores and the water momentum), pinned the
 pressures and voltages through them, read the flows off the laws, and wrote
 `dx/dt`. `model.ir()` shows the result, and [Compilation](../physics/compilation.md)
 explains how it got there; neither is needed to use the model.
+
+## Filtration cycles and washing
+
+Use a measured clean resistance at the same temperature. At constant **net**
+pressure, added relative resistance is clean flux divided by observed flux
+minus one. At fixed flux use the ratio of net pressures minus one instead.
+Normalize for viscosity and subtract osmotic pressure before taking ratios.
+A single reading cannot distinguish reversible and persistent contributions.
+
+```python
+from otwin.fouling import FoulingLaw, FoulingState
+
+# Illustrative initially clean run, 0.2 m³ permeate per m².
+law = FoulingLaw.from_cycle(specific_volume=0.2, before_wash=0.8,
+                            after_wash=0.5, removal=0.5)
+run = law.constant_pressure(FoulingState(), clean_flux=1e-5, duration=28000)
+washed = run.state.clean(removal=0.5)
+# For a compiled Filter named f, apply between simulation intervals:
+# next_model = model.with_parameters({"f.fouling": washed.total})
+```
+
+This gives rates of 3 and 1 per metre. The run produces 0.2 m³/m², adding
+0.6 reversible and 0.2 persistent resistance. The wash leaves 0.5 in total.
+Calibration assumes known wash efficiency and no persistent removal during
+that wash. Without these assumptions the split is underdetermined. Keep
+the original observations and check the fitted rates against later cycles.
+
+For specific permeate volume v, the added resistance grows by k v, with k
+the sum of both rates. Integrating Darcy flux over a constant net pressure
+interval gives (1 + initial fouling) v + k v² / 2 = clean flux × duration.
+This analytic step assumes constant coefficients. For varying pressure,
+flux-dependent rejection or changing feed, call `law.advance(state,
+specific_volume=volume / area)` with measured or numerically integrated
+forward permeate. Carry the hydraulic state between intervals and check
+convergence as intervals shrink. A wash is an instantaneous state update.
+Account for downtime and wash water separately.
+
+The resistance split follows the resistance-in-series approach illustrated
+by [equation 1 in this ultrafiltration study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8779104/).
+The linear volume law and fractional wash are modeling assumptions.
