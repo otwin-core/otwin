@@ -452,6 +452,11 @@ def _declare_symbols(ctx: _Ctx) -> None:
             ctx.port_values.append(ex.symbol("param", f"{pname}.{b.quantity}"))
         ctx.ports.append(pname)
         ctx.port_branches.append(b)
+    for branch in ctx.branches:
+        if isinstance(branch, ResistorBranch) and branch.control is not None:
+            owner = branch.component.name
+            name = f"{owner}.{branch.control}"
+            ctx.inputs.append(InputVar(name, "", owner, branch.control))
 
 
 # ----------------------------------------------------------------------------
@@ -492,7 +497,10 @@ def _series_resistors(ctx: _Ctx) -> None:
         elif isinstance(b, SourceBranch) and b.kind == "through":
             known[b] = -ctx.port_values[ctx.port_branches.index(b)]
     candidates = [
-        b for b in ctx.branches if isinstance(b, ResistorBranch) and b.inverse is not None
+        b
+        for b in ctx.branches
+        if isinstance(b, ResistorBranch)
+        and (b.inverse is not None or b.imposed_flow_error is not None)
     ]
     progress = True
     while progress:
@@ -508,6 +516,8 @@ def _series_resistors(ctx: _Ctx) -> None:
                 other, s_other, s_r = (b2, s2, s1) if b1 is r else (b1, s1, s2)
                 if other not in known or isinstance(other, TwoPortBranch):
                     continue
+                if r.imposed_flow_error is not None:
+                    raise CompileError(f"{r.component.name}: {r.imposed_flow_error}")
                 # conservation at a two-branch node: s_r i_r + s_other i_other = 0
                 i_r = -s_r * s_other * known[other]
                 sym = ex.symbol("param", f"__inv.{len(ctx.series)}.{r.component.name}")

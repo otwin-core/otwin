@@ -82,6 +82,11 @@ SECTIONS: list[tuple[str, str, str]] = [
         "Their parts are ordinary components named `<device>.<part>`.",
     ),
     (
+        "membrane",
+        "Membranes",
+        "Hydraulic permeate branches. See [Membrane separation](../modeling/membranes.md).",
+    ),
+    (
         "fundamental",
         "Fundamental (any domain)",
         "The four primitives every domain-specific component is made of, for a domain the library does not name.",
@@ -91,6 +96,20 @@ SECTIONS: list[tuple[str, str, str]] = [
 # Constructor arguments where the defaults are not enough to instantiate.
 EXAMPLES: dict[str, dict[str, Any]] = {
     "hydraulic.Pipe": {"resistance": 5e5},
+    "membrane.Microfiltration": {"area": 10.0, "permeability": 1e-10},
+    "membrane.Ultrafiltration": {"area": 10.0, "permeability": 1e-10},
+    "membrane.Nanofiltration": {
+        "area": 10.0,
+        "permeability": 1e-10,
+        "feed_osmotic_pressure": 100000.0,
+        "solute_permeability": 1e-07,
+    },
+    "membrane.ReverseOsmosis": {
+        "area": 10.0,
+        "permeability": 1e-10,
+        "feed_osmotic_pressure": 100000.0,
+        "solute_permeability": 1e-07,
+    },
     "hydraulic.Filter": {"resistance": 2e6},
     "hydraulic.Pump": {"shutoff": 4e5, "max_flow": 0.08},
     "battery.Battery": {

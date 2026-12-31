@@ -72,7 +72,7 @@ class ParamVar:
 
 @dataclass(frozen=True)
 class InputVar:
-    """An external input: the value of a source left open by the user."""
+    """An external input: an open source value or a modulation signal."""
 
     name: str
     unit: str
