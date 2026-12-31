@@ -26,7 +26,7 @@ components in use.
 - **Electrical**: [`Resistor`](#resistor), [`Capacitor`](#capacitor), [`Inductor`](#inductor), [`VoltageSource`](#voltagesource), [`CurrentSource`](#currentsource), [`Ground`](#ground)
 - **Mechanical (translation)**: [`Mass`](#mass), [`Spring`](#spring), [`Damper`](#damper), [`ForceSource`](#forcesource), [`VelocitySource`](#velocitysource), [`Fixed`](#fixed)
 - **Rotational**: [`Inertia`](#inertia), [`TorsionSpring`](#torsionspring), [`RotationalDamper`](#rotationaldamper), [`TorqueSource`](#torquesource), [`SpeedSource`](#speedsource), [`Housing`](#housing)
-- **Hydraulic**: [`Tank`](#tank), [`Orifice`](#orifice), [`Pipe`](#pipe), [`FluidInertance`](#fluidinertance), [`FlowSource`](#flowsource), [`PressureSource`](#pressuresource), [`Filter`](#filter), [`Pump`](#pump), [`Atmosphere`](#atmosphere)
+- **Hydraulic**: [`Tank`](#tank), [`Orifice`](#orifice), [`Valve`](#valve), [`CheckValve`](#checkvalve), [`Pipe`](#pipe), [`FluidInertance`](#fluidinertance), [`FlowSource`](#flowsource), [`PressureSource`](#pressuresource), [`Filter`](#filter), [`Pump`](#pump), [`Atmosphere`](#atmosphere)
 - **Thermal**: [`ThermalMass`](#thermalmass), [`ThermalResistance`](#thermalresistance), [`Convection`](#convection), [`HeatSource`](#heatsource), [`Losses`](#losses), [`Ambient`](#ambient)
 - **Chemical**: [`Species`](#species), [`Reaction`](#reaction), [`Dose`](#dose), [`Outflow`](#outflow), [`Accumulator`](#accumulator), [`MixedReactor`](#mixedreactor), [`TanksInSeries`](#tanksinseries)
 - **Two-ports**: [`Transformer`](#transformer), [`Gyrator`](#gyrator)
@@ -670,6 +670,80 @@ the law is odd in the pressure difference so reversed flow is handled.
 | `orifice.pressure` | Pa |
 | `orifice.flow` | m^3/s |
 | `orifice.power` | W |
+
+### Valve
+
+`otwin.components.hydraulic.Valve(area=0.01, opening=1.0, leak=0.0, discharge_coefficient=0.6, density=1000.0, name=None)`
+
+Bidirectional throttling or isolation with linear effective area.
+
+Set ``opening=None`` to drive the dimensionless input ``<name>.opening``
+(zero by default). Otherwise opening is a parameter. Commands saturate
+at 0 and 1. The effective fraction is leak + (1 - leak) * opening.
+The fixed ``leak`` is a fraction of full area, not a flow in m³/s.
+A positive leak is required in series with an imposed flow or inertia.
+This quasi-steady restriction does not model water hammer.
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `valve.area` | m^2 | 0.01 | > 0 | opening area |
+| `valve.discharge_coefficient` | — | 0.6 | > 0 | Q = Cd A sqrt(2 dp / rho) |
+| `valve.density` | kg/m^3 | 1000 | > 0 | of the liquid |
+| `valve.opening` | — | 1 | ≥ 0 | opening fraction |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `valve.pressure` | Pa |
+| `valve.flow` | m^3/s |
+| `valve.power` | W |
+
+### CheckValve
+
+`otwin.components.hydraulic.CheckValve(area=0.01, leak=0.0, discharge_coefficient=0.6, density=1000.0, name=None)`
+
+Passive check valve from a to b with zero cracking pressure.
+
+Forward flow follows the full orifice law. Reverse flow is multiplied
+by the fixed area fraction ``leak``, zero by default. An imposed flow
+or fluid inertance in series requires a positive leak.
+
+**Kind:** resistor.
+
+**Ports**
+
+| port | domain |
+|---|---|
+| `a` | hydraulic |
+| `b` | hydraulic |
+
+**Parameters** (as the compiled model names them; the value column is the example's)
+
+| parameter | unit | value | valid | meaning |
+|---|---|---|---|---|
+| `checkvalve.area` | m^2 | 0.01 | > 0 | opening area |
+| `checkvalve.discharge_coefficient` | — | 0.6 | > 0 | Q = Cd A sqrt(2 dp / rho) |
+| `checkvalve.density` | kg/m^3 | 1000 | > 0 | of the liquid |
+
+**Outputs**
+
+| output | unit |
+|---|---|
+| `checkvalve.pressure` | Pa |
+| `checkvalve.flow` | m^3/s |
+| `checkvalve.power` | W |
 
 ### Pipe
 

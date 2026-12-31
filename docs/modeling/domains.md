@@ -105,6 +105,10 @@ statement rather than a first-law one. The heat balance itself is exact. See
 
 ## Hydraulic
 
+Use `Valve` for regulation and isolation, or `CheckValve` to restrict reverse
+flow. See [Valve design and scope](../developer/valves.md) for a controlled
+drain and the minimum leakage requirement with imposed flow.
+
 `Tank` has one port, `port`, at its base; `base_elevation` lifts it above
 the datum. `Orifice` is Torricelli's law, `Pipe` a laminar (`resistance=`) or
 turbulent (`friction=`) loss, `Filter` a laminar loss with a `fouling`
