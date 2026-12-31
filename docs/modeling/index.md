@@ -97,6 +97,7 @@ code, with every port, parameter, unit, state and output.
 components
 connections
 domains
+kinetics
 devices
 membranes
 simulate
