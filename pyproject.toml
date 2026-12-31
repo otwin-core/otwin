@@ -68,7 +68,7 @@ engine = ["otwin-engine==2.1.0"]
 # Learned models and Gaussian-process intervals.
 # Torch 2.16.0 aborted at import on the audited Apple Silicon machine.
 nn = [
-    "torch==2.14.0; sys_platform == 'darwin' and platform_machine == 'arm64' and python_version == '3.12'",
+    "torch==2.14.1; sys_platform == 'darwin' and platform_machine == 'arm64' and python_version == '3.12'",
     "torch>=2.14.0; sys_platform != 'darwin' or platform_machine != 'arm64' or python_version != '3.12'",
 ]
 gp = ["scikit-learn>=1.3"]
