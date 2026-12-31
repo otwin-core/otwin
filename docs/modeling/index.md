@@ -95,10 +95,13 @@ code, with every port, parameter, unit, state and output.
 :maxdepth: 1
 
 components
+streams
 connections
+heat_exchanger
 domains
 kinetics
 devices
 membranes
+multisolute
 simulate
 ```
