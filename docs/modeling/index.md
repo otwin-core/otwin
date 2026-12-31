@@ -96,6 +96,7 @@ code, with every port, parameter, unit, state and output.
 
 components
 connections
+heat_exchanger
 domains
 devices
 membranes
