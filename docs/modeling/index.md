@@ -88,12 +88,14 @@ code, with every port, parameter, unit, state and output.
 | join components correctly, including three at a point | [Connections](connections.md) |
 | find the right element for a physical part, per domain | [Domains](domains.md) |
 | build a battery module or a pump line from a data sheet | [Devices](devices.md) |
+| simulate a sensor, 4–20 mA transmitter and controller | [Sampled control](instrumentation.md) |
 | run the compiled model, with inputs, control laws or batches | [Simulation](simulate.md) |
 
 ```{toctree}
 :hidden:
 :maxdepth: 1
 
+instrumentation
 components
 streams
 connections
