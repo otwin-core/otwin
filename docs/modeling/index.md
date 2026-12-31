@@ -95,6 +95,7 @@ code, with every port, parameter, unit, state and output.
 :maxdepth: 1
 
 components
+streams
 connections
 domains
 devices
