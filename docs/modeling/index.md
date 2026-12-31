@@ -101,8 +101,10 @@ streams
 connections
 heat_exchanger
 domains
+kinetics
 devices
 membranes
 multisolute
 simulate
+electroseparation
 ```
