@@ -24,11 +24,9 @@ never seen.
 
 <br>
 
-[![Documentation](https://shieldcn.dev/badge/Docs-badge.svg?variant=outline&size=lg&theme=zinc&logo=readthedocs)](https://otwin.readthedocs.io/)
+[![Documentation](https://shieldcn.dev/badge/Documentation.svg?variant=secondary&size=sm&theme=orange&logo=readthedocs&logoColor=bddcde)](https://otwin.readthedocs.io/)
 &nbsp;
-[![Tutorials](https://shieldcn.dev/badge/Tutorials-badge.svg?variant=outline&size=lg&theme=zinc&logo=lu%3ALibraryBig)](https://github.com/otwin-core/otwin/tree/main/tutorials)
-&nbsp;
-[![badge](https://shieldcn.dev/badge/Components%20list-badge.svg?variant=outline&size=lg&theme=zinc&logo=lu%3ALayoutList)](https://github.com/otwin-core/otwin/blob/main/docs/reference/components.md)
+[![Tutorials](https://shieldcn.dev/badge/Tutorials.svg?variant=secondary&size=sm&theme=orange&logo=ri%3AFaChalkboardTeacher&logoColor=bddcde)](https://github.com/otwin-core/otwin/tree/main/tutorials)
 
 </div>
 
